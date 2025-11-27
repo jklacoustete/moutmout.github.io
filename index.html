@@ -1,0 +1,98 @@
+<html>
+  <head>
+    <!--Load the AJAX API-->
+    <script type="text/javascript" src="https://www.gstatic.com/charts/loader.js"></script>
+    <script type="text/javascript">
+
+      // Load the Visualization API and the corechart package.
+      google.charts.load('current', {'packages':['corechart','gauge'], 'language': 'fr'});
+
+      // Set a callback to run when the Google Visualization API is loaded.
+      google.charts.setOnLoadCallback(initialize);
+	  //google.charts.setOnLoadCallback(initialize2);
+
+function initialize() {
+  var opts = {sendMethod: 'auto'};
+  // Replace the data source URL on next line with your data source URL.
+  var query = new google.visualization.Query('https://spreadsheets.google.com/pub?key=1TIklXLQb5nfkQJXOvtz27Tvbqpvajz5A5Ig2QQEY5hw', opts);
+
+  // Optional request to return only column C and the sum of column B, grouped by C members.
+  query.setQuery('select A,B,D');
+
+  // Send the query with a callback function.
+  query.send(handleQueryResponse);
+}
+
+function handleQueryResponse(response) {
+
+  if (response.isError()) {
+    alert('Error in query: ' + response.getMessage() + ' ' + response.getDetailedMessage());
+    return;
+  }
+  var a = new Date();
+  var data = response.getDataTable();
+  lastIndex = data.getNumberOfRows()-1;
+  lastIntTemp = data.getValue(lastIndex, 1);
+  lastExtTemp = data.getValue(lastIndex, 2);
+  var chart = new google.visualization.LineChart(document.getElementById('chart_div'));
+  chart.draw(data, {width: 1000, height: 1500, hAxis :{viewWindow :{min: new Date(a.getFullYear(), a.getMonth(), a.getDate()-1)}}});
+          var data = google.visualization.arrayToDataTable([
+          ['Label', 'Value'],
+          ['T int', lastIntTemp],
+          ['T ext',lastExtTemp],
+          <!-- ['Network', 68] -->
+        ]);
+		  var options = {
+          width: 1600, height: 480,
+          redFrom: 30, redTo: 40,
+          yellowFrom:25, yellowTo: 30,
+		  greenFrom:19, greenTo: 25,animation:{duration : 1400},
+          minorTicks: 5,max: 40, min:0
+        };
+		  var chart = new google.visualization.Gauge(document.getElementById('chart3_div'));
+
+          chart.draw(data, options);
+}
+
+<!-- function initialize2() { -->
+  <!-- var opts = {sendMethod: 'auto'}; -->
+  <!-- // Replace the data source URL on next line with your data source URL. -->
+  <!-- var query = new google.visualization.Query('https://spreadsheets.google.com/pub?key=1TIklXLQb5nfkQJXOvtz27Tvbqpvajz5A5Ig2QQEY5hw', opts); -->
+
+  <!-- // Optional request to return only column C and the sum of column B, grouped by C members. -->
+  <!-- query.setQuery('select A,D'); -->
+
+  <!-- // Send the query with a callback function. -->
+  <!-- query.send(handleQueryResponse2); -->
+<!-- } -->
+
+<!-- function handleQueryResponse2(response) { -->
+
+  <!-- if (response.isError()) { -->
+    <!-- alert('Error in query: ' + response.getMessage() + ' ' + response.getDetailedMessage()); -->
+    <!-- return; -->
+  <!-- } -->
+		<!-- var a = new Date(); -->
+		<!-- var y = a.getFullYear(); -->
+		<!-- var m = a.getMonth(); -->
+		<!-- var d = a.getDate(); -->
+
+		
+  <!-- var data = response.getDataTable(); -->
+  <!-- var chart = new google.visualization.LineChart(document.getElementById('chart2_div')); -->
+  <!-- chart.draw(data, {width: 800, height: 340, hAxis :{viewWindow :{min: new Date(y, m, d-1)}}}); -->
+<!-- } -->
+    </script>
+  </head>
+
+  <body>
+      <table border="1">
+      <tr valign="top">
+    <!--Div that will hold the pie chart-->
+    <div id="chart3_div" ></div>
+	</tr>
+	<tr>
+	<div id="chart_div"></div>
+	</tr>
+  </body>
+</html>
